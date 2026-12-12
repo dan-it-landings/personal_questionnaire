@@ -1,0 +1,684 @@
+<!DOCTYPE html>
+<html lang="uk">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Анкета клієнта</title>
+<style>
+  :root{
+    --bg:#f5f6f8; --card:#fff; --ink:#1c2430; --muted:#5d6878; --line:#dde2e8;
+    --accent:#1f5fae; --accent-ink:#fff; --accent-soft:#e8f0fa; --err:#b42318; --ok:#1e7a46;
+    --radius:12px;
+  }
+  *{box-sizing:border-box}
+  html{font-size:16px}
+  body{margin:0;background:var(--bg);color:var(--ink);
+    font-family:system-ui,-apple-system,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;line-height:1.5}
+  .wrap{max-width:780px;margin:0 auto;padding:24px 16px 48px}
+  header{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:20px}
+  header .org{font-size:.85rem;color:var(--muted);text-transform:uppercase;letter-spacing:.06em}
+  header h1{margin:2px 0 0;font-size:1.6rem;line-height:1.2}
+  header p{margin:4px 0 0;color:var(--muted);font-size:.95rem}
+  .lang{display:flex;border:1px solid var(--line);border-radius:8px;overflow:hidden;flex-shrink:0}
+  .lang button{border:0;background:#fff;padding:6px 12px;font:inherit;font-size:.85rem;cursor:pointer;color:var(--muted)}
+  .lang button[aria-pressed="true"]{background:var(--accent);color:var(--accent-ink)}
+  ol.steps{list-style:none;display:flex;gap:6px;padding:0;margin:0 0 16px;counter-reset:s}
+  ol.steps li{flex:1;counter-increment:s;font-size:.78rem;color:var(--muted);text-align:center;position:relative;padding-top:34px}
+  ol.steps li::before{content:counter(s);position:absolute;top:0;left:50%;transform:translateX(-50%);
+    width:28px;height:28px;border-radius:50%;border:2px solid var(--line);background:#fff;display:grid;place-items:center;font-weight:600}
+  ol.steps li.done::before{content:"✓";border-color:var(--accent);background:var(--accent);color:#fff}
+  ol.steps li[aria-current="step"]{color:var(--ink);font-weight:600}
+  ol.steps li[aria-current="step"]::before{border-color:var(--accent);color:var(--accent)}
+  .progress-text{display:none;font-size:.9rem;color:var(--muted);margin:0 0 12px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:var(--radius);padding:24px}
+  h2{margin:0 0 6px;font-size:1.3rem}
+  .lead{margin:0 0 20px;color:var(--muted)}
+  .grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .grid .full{grid-column:1/-1}
+  .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
+  .req::after{content:" *";color:var(--err)}
+  input[type=text],input[type=date],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #c5ccd6;border-radius:8px;background:#fff;color:var(--ink)}
+  textarea{min-height:140px;resize:vertical}
+  input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9cc2f0;outline-offset:1px;border-color:var(--accent)}
+  [aria-invalid="true"]{border-color:var(--err)!important}
+  .hint{display:block;font-size:.83rem;color:var(--muted);margin-top:4px}
+  .err{display:block;font-size:.83rem;color:var(--err);margin-top:4px;min-height:0}
+  .err:empty{display:none}
+  .check{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border:1px solid var(--line);border-radius:8px;margin-top:12px;background:#fbfcfd}
+  .check input{width:20px;height:20px;margin-top:2px;flex-shrink:0;accent-color:var(--accent)}
+  .check label{font-weight:500;font-size:.95rem}
+  .notice{max-height:340px;overflow:auto;border:1px solid var(--line);border-radius:8px;padding:4px 18px;background:#fbfcfd;font-size:.92rem}
+  .notice h3{font-size:1rem;margin:14px 0 6px}
+  .notice p{margin:6px 0}
+  .notice ul{margin:4px 0;padding-left:20px}
+  .muted{color:var(--muted);font-size:.85rem}
+  fieldset.member{border:1px solid var(--line);border-radius:10px;padding:16px;margin:0 0 16px}
+  fieldset.member legend{font-weight:700;padding:0 6px}
+  .member-head{display:flex;justify-content:flex-end;margin:-8px 0 8px}
+  .btn{font:inherit;border-radius:8px;padding:10px 18px;cursor:pointer;border:1px solid var(--accent);background:var(--accent);color:var(--accent-ink);font-weight:600}
+  .btn.secondary{background:#fff;color:var(--accent)}
+  .btn.link{background:none;border:0;color:var(--accent);padding:4px 6px;text-decoration:underline;font-weight:500}
+  .btn.danger{background:none;border:0;color:var(--err);padding:4px 6px;text-decoration:underline;font-weight:500}
+  .btn[disabled]{opacity:.6;cursor:wait}
+  .actions{display:flex;justify-content:space-between;gap:12px;margin-top:24px}
+  .actions .spacer{flex:1}
+  .review section{border-top:1px solid var(--line);padding:12px 0}
+  .review section:first-child{border-top:0}
+  .review h3{display:flex;justify-content:space-between;align-items:center;font-size:1rem;margin:0 0 6px}
+  .review dl{display:grid;grid-template-columns:minmax(140px,38%) 1fr;gap:4px 12px;margin:0;font-size:.93rem}
+  .review dt{color:var(--muted)}
+  .review dd{margin:0;word-break:break-word;white-space:pre-wrap}
+  .review .sub{font-weight:600;margin:10px 0 4px;font-size:.93rem}
+  .alert{padding:12px 14px;border-radius:8px;margin-top:16px;font-size:.93rem}
+  .alert.error{background:#fdecea;color:var(--err)}
+  .alert.info{background:var(--accent-soft);color:#173f72}
+  .done{text-align:center;padding:36px 24px}
+  .done .big{font-size:2.6rem;line-height:1;color:var(--ok)}
+  .done code{display:inline-block;font-size:1.2rem;padding:6px 12px;background:var(--accent-soft);border-radius:6px;margin:6px 0 12px;user-select:all}
+  .counter{text-align:right}
+  footer{margin-top:20px;font-size:.82rem;color:var(--muted);text-align:center}
+  .hp{position:absolute!important;left:-10000px;width:1px;height:1px;overflow:hidden}
+  [hidden]{display:none!important}
+  @media (max-width:640px){
+    .grid{grid-template-columns:1fr}
+    ol.steps{display:none}
+    .progress-text{display:block}
+    .card{padding:18px}
+    .review dl{grid-template-columns:1fr}
+    .review dd{margin-bottom:6px}
+  }
+  @media print{.lang,.actions,ol.steps,footer{display:none}.card{border:0}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <div>
+      <div class="org" id="orgName"></div>
+      <h1 data-i18n="title"></h1>
+      <p data-i18n="subtitle"></p>
+    </div>
+    <div class="lang" role="group" aria-label="Language / Мова">
+      <button type="button" data-lang="uk" aria-pressed="true">UA</button>
+      <button type="button" data-lang="en" aria-pressed="false">EN</button>
+    </div>
+  </header>
+
+  <ol class="steps" id="stepper" aria-label="Progress">
+    <li data-i18n="s0"></li><li data-i18n="s1"></li><li data-i18n="s2"></li>
+    <li data-i18n="s3"></li><li data-i18n="s4"></li><li data-i18n="s5"></li>
+  </ol>
+  <p class="progress-text" id="progressText" aria-live="polite"></p>
+
+  <main class="card">
+    <form id="form" novalidate autocomplete="off">
+      <!-- Honeypot: людина це поле не бачить; боти часто його заповнюють -->
+      <div class="hp" aria-hidden="true">
+        <label for="website">Website</label>
+        <input type="text" id="website" name="website" tabindex="-1" autocomplete="off">
+      </div>
+
+      <!-- КРОК 0: Повідомлення та згода -->
+      <section class="step" data-step="0">
+        <h2 tabindex="-1" data-i18n="h0"></h2>
+        <p class="lead" data-i18n="intro0"></p>
+        <div class="notice" id="notice" tabindex="0" data-i18n-html="noticeHtml"></div>
+        <div class="field">
+          <div class="check">
+            <input type="checkbox" id="consentMain">
+            <label for="consentMain" class="req" data-i18n="consentMain"></label>
+          </div>
+          <span class="err"></span>
+        </div>
+        <div class="field">
+          <div class="check">
+            <input type="checkbox" id="adultConfirm">
+            <label for="adultConfirm" class="req" data-i18n="adultConfirm"></label>
+          </div>
+          <span class="err"></span>
+        </div>
+      </section>
+
+      <!-- КРОК 1: Особисті дані -->
+      <section class="step" data-step="1" hidden>
+        <h2 tabindex="-1" data-i18n="h1"></h2>
+        <p class="lead" data-i18n="intro1"></p>
+        <div class="grid">
+          <div class="field"><label for="lastName" class="req" data-i18n="lastName"></label>
+            <input type="text" id="lastName" maxlength="100" autocomplete="family-name"><span class="err"></span></div>
+          <div class="field"><label for="firstName" class="req" data-i18n="firstName"></label>
+            <input type="text" id="firstName" maxlength="100" autocomplete="given-name"><span class="err"></span></div>
+          <div class="field"><label for="middleName" data-i18n="middleName"></label>
+            <input type="text" id="middleName" maxlength="100" autocomplete="additional-name"><span class="err"></span></div>
+          <div class="field"><label for="dob" class="req" data-i18n="dob"></label>
+            <input type="date" id="dob" min="1900-01-01" autocomplete="bday"><span class="err"></span></div>
+          <div class="field full"><label for="citizenship" class="req" data-i18n="citizenship"></label>
+            <input type="text" id="citizenship" maxlength="100" list="countries">
+            <span class="hint" data-i18n="citizenshipHint"></span><span class="err"></span></div>
+        </div>
+      </section>
+
+      <!-- КРОК 2: Документ -->
+      <section class="step" data-step="2" hidden>
+        <h2 tabindex="-1" data-i18n="h2"></h2>
+        <p class="lead" data-i18n="intro2"></p>
+        <div class="grid">
+          <div class="field full"><label for="docType" class="req" data-i18n="docType"></label>
+            <select id="docType" data-options="docTypes"></select><span class="err"></span></div>
+          <div class="field full" id="docTypeOtherWrap" hidden><label for="docTypeOther" class="req" data-i18n="docTypeOther"></label>
+            <input type="text" id="docTypeOther" maxlength="150"><span class="err"></span></div>
+          <div class="field"><label for="docSeries" id="docSeriesLabel" data-i18n="docSeries"></label>
+            <input type="text" id="docSeries" maxlength="20"><span class="err"></span></div>
+          <div class="field"><label for="docNumber" class="req" data-i18n="docNumber"></label>
+            <input type="text" id="docNumber" maxlength="40"><span class="err"></span></div>
+          <div class="field full"><label for="docIssuer" id="docIssuerLabel" data-i18n="docIssuer"></label>
+            <input type="text" id="docIssuer" maxlength="200">
+            <span class="hint" id="docIssuerHint" data-i18n="docIssuerHint"></span><span class="err"></span></div>
+          <div class="field"><label for="docIssueDate" class="req" data-i18n="docIssueDate"></label>
+            <input type="date" id="docIssueDate" min="1950-01-01"><span class="err"></span></div>
+          <div class="field"><label for="docExpiry" data-i18n="docExpiry"></label>
+            <input type="date" id="docExpiry" min="1950-01-01"><span class="err"></span></div>
+        </div>
+        <p class="alert info" data-i18n="docHint"></p>
+      </section>
+
+      <!-- КРОК 3: Склад сім'ї -->
+      <section class="step" data-step="3" hidden>
+        <h2 tabindex="-1" data-i18n="h3"></h2>
+        <p class="lead" data-i18n="intro3"></p>
+        <div id="members"></div>
+        <button type="button" class="btn secondary" id="addMember" data-i18n="addMember"></button>
+        <div class="field" id="familyConfirmWrap" hidden>
+          <div class="check">
+            <input type="checkbox" id="familyConfirm">
+            <label for="familyConfirm" class="req" data-i18n="familyConfirm"></label>
+          </div>
+          <span class="err"></span>
+        </div>
+      </section>
+
+      <!-- КРОК 4: Побажання -->
+      <section class="step" data-step="4" hidden>
+        <h2 tabindex="-1" data-i18n="h4"></h2>
+        <div class="field">
+          <label for="wishes" data-i18n="wishes"></label>
+          <textarea id="wishes" maxlength="1000"></textarea>
+          <span class="hint counter" id="wishesCounter">0 / 1000</span>
+          <span class="err"></span>
+        </div>
+        <p class="alert info" data-i18n="wishesHint"></p>
+      </section>
+
+      <!-- КРОК 5: Перевірка -->
+      <section class="step" data-step="5" hidden>
+        <h2 tabindex="-1" data-i18n="h5"></h2>
+        <p class="lead" data-i18n="intro5"></p>
+        <div class="review" id="review"></div>
+        <div class="field">
+          <div class="check">
+            <input type="checkbox" id="reviewConfirm">
+            <label for="reviewConfirm" class="req" data-i18n="reviewConfirm"></label>
+          </div>
+          <span class="err"></span>
+        </div>
+        <div class="alert error" id="sendError" role="alert" hidden></div>
+      </section>
+
+      <div class="actions">
+        <button type="button" class="btn secondary" id="backBtn" data-i18n="back"></button>
+        <span class="spacer"></span>
+        <button type="button" class="btn" id="nextBtn" data-i18n="next"></button>
+        <button type="submit" class="btn" id="submitBtn" data-i18n="submit" hidden></button>
+      </div>
+    </form>
+
+    <section class="done" id="done" hidden aria-live="polite">
+      <div class="big" aria-hidden="true">✓</div>
+      <h2 tabindex="-1" data-i18n="doneH"></h2>
+      <p data-i18n="doneP"></p>
+      <code id="doneId"></code>
+      <p class="muted"><span data-i18n="doneRights"></span> <a id="doneEmail"></a>.</p>
+      <p class="alert info" id="demoNote" data-i18n="demo" hidden></p>
+      <p><button type="button" class="btn secondary" id="newForm" data-i18n="newForm"></button></p>
+    </section>
+  </main>
+
+  <footer>
+    <span data-i18n="noCookies"></span>
+  </footer>
+</div>
+
+<datalist id="countries"></datalist>
+
+<script>
+/* ===================== НАЛАШТУВАННЯ ===================== */
+// Адреса веб-застосунку Google Apps Script (Deploy → Web app → URL).
+// Порожній рядок = демо-режим: дані нікуди не надсилаються.
+const APPS_SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbxf__8F5rsYC91fk8BqGAf0kNzDBxUE2wqlZv71xi69BM78PB4q3sJiXbQVQ5aIagSF/exec';
+
+// Дані організації для повідомлення про обробку персональних даних.
+const ORG = {
+  name:      { uk: 'Тестова організація', en: 'Test Organization' },
+  address:   { uk: '[адреса організації]', en: '[organization address]' },
+  email:     'privacy@example.org',
+  purpose:   { uk: 'Реєстрація клієнтів і надання їм послуг організації',
+               en: 'Registering clients and providing them with the organization’s services' },
+  retention: { uk: '3 роки з дати подання анкети', en: '3 years from the date of submission' },
+  noticeVersion: '1.0 від 12.12.2026'
+};
+/* ======================================================== */
+
+const T = {
+  title:['Анкета клієнта','Client questionnaire'],
+  subtitle:['Заповнення займе 5–7 хвилин. Поля із зірочкою (*) обов’язкові.','Takes 5–7 minutes. Fields marked with * are required.'],
+  s0:['Згода','Consent'], s1:['Особисті дані','Personal data'], s2:['Документ','Document'],
+  s3:['Склад сім’ї','Household'], s4:['Побажання','Wishes'], s5:['Перевірка','Review'],
+  stepOf:['Крок {n} з {t}: {name}','Step {n} of {t}: {name}'],
+  h0:['Обробка персональних даних','Processing of personal data'],
+  intro0:['Перш ніж почати, прочитайте, як ми обробляємо ваші дані.','Before you start, please read how we process your data.'],
+  consentMain:['Я прочитав(-ла) Повідомлення про обробку персональних даних і добровільно погоджуюся на обробку моїх даних для зазначеної мети.','I have read the Privacy Notice and freely consent to the processing of my personal data for the stated purpose.'],
+  adultConfirm:['Мені виповнилося 18 років.','I am 18 years of age or older.'],
+  h1:['Особисті дані','Personal data'],
+  intro1:['Вкажіть дані так, як вони записані в документі.','Enter your details as they appear in your document.'],
+  lastName:['Прізвище','Last name'], firstName:['Ім’я','First name'],
+  middleName:['По батькові (за наявності)','Patronymic / middle name (if any)'],
+  dob:['Дата народження','Date of birth'],
+  citizenship:['Громадянство (національність)','Nationality (citizenship)'],
+  citizenshipHint:['Держава, громадянином якої ви є. Етнічне походження вказувати не потрібно.','The country of which you are a citizen. Ethnic origin is not required.'],
+  h2:['Документ, що посвідчує особу','Identity document'],
+  intro2:['Оберіть документ і вкажіть його реквізити.','Choose your document and enter its details.'],
+  docType:['Тип документа','Document type'], docTypeOther:['Назва документа','Document name'],
+  docSeries:['Серія','Series'], docNumber:['Номер','Number'],
+  docIssuer:['Ким виданий','Issuing authority'],
+  docIssuerHint:['Для ID-картки вкажіть код органу, що видав (4 цифри).','For an ID card, enter the 4-digit issuing authority code.'],
+  docIssueDate:['Дата видачі','Date of issue'], docExpiry:['Дійсний до (за наявності)','Valid until (if any)'],
+  docHint:['Копію чи фото документа завантажувати не потрібно.','You do not need to upload a copy or photo of the document.'],
+  h3:['Склад сім’ї','Household members'],
+  intro3:['Додайте членів сім’ї, які проживають разом із вами. Якщо ви проживаєте самі, натисніть «Далі».','Add family members who live with you. If you live alone, just click “Next”.'],
+  addMember:['+ Додати члена сім’ї','+ Add family member'], member:['Член сім’ї №{n}','Family member #{n}'],
+  remove:['Видалити','Remove'], relation:['Ступінь спорідненості','Relationship'],
+  memberDocType:['Документ','Document'], memberDocNumber:['Серія та номер документа','Document series and number'],
+  familyConfirm:['Я підтверджую, що маю право передати дані цих осіб: повнолітніх членів сім’ї поінформовано про обробку їхніх даних, вони не заперечують, а щодо дітей я є батьком, матір’ю або законним представником.','I confirm that I am entitled to share these people’s data: adult household members have been informed about the processing and do not object, and for children I am the parent or legal guardian.'],
+  noMembers:['Членів сім’ї не додано','No household members added'],
+  h4:['Ваші побажання','Your wishes'],
+  wishes:['Побажання або коментар (необов’язково)','Wishes or comments (optional)'],
+  wishesHint:['Не вказуйте тут відомостей про здоров’я, релігійні чи політичні погляди, етнічне походження та інших чутливих даних, якщо без них не обійтися.','Please do not include information about health, religious or political beliefs, ethnic origin or other sensitive data unless strictly necessary.'],
+  h5:['Перевірте дані','Review your answers'],
+  intro5:['Перевірте відповіді. Щоб щось виправити, натисніть «Змінити».','Check your answers. Click “Edit” to change anything.'],
+  reviewConfirm:['Я підтверджую, що надані дані правильні.','I confirm that the information provided is correct.'],
+  edit:['Змінити','Edit'], back:['Назад','Back'], next:['Далі','Next'],
+  submit:['Надіслати анкету','Submit'], sending:['Надсилання…','Sending…'],
+  doneH:['Дякуємо! Анкету отримано.','Thank you! Your form has been received.'],
+  doneP:['Номер вашої анкети:','Your submission number:'],
+  doneRights:['Збережіть цей номер. Він знадобиться, якщо ви захочете отримати доступ до своїх даних, виправити чи видалити їх або відкликати згоду. Пишіть на','Keep this number. You will need it to access, correct or delete your data, or to withdraw consent. Write to'],
+  newForm:['Заповнити нову анкету','Fill in a new form'],
+  demo:['Демо-режим: адресу Apps Script не вказано, тож дані нікуди не надіслано.','Demo mode: no Apps Script URL is set, so nothing was sent.'],
+  errRequired:['Заповніть це поле','This field is required'],
+  errDate:['Некоректна дата','Invalid date'],
+  errFuture:['Дата не може бути в майбутньому','The date cannot be in the future'],
+  errAdult:['Заповнити анкету може лише особа, якій виповнилося 18 років','Only persons aged 18 or over can complete this form'],
+  errExpiry:['Дата закінчення має бути пізніше за дату видачі','The expiry date must be after the issue date'],
+  errIssueBeforeBirth:['Дата видачі не може бути раніше за дату народження','The issue date cannot be before the date of birth'],
+  errConsent:['Без цієї згоди ми не можемо прийняти анкету','We cannot accept the form without this consent'],
+  errConfirm:['Підтвердьте, будь ласка','Please confirm'],
+  errSend:['Не вдалося надіслати анкету. Перевірте інтернет-з’єднання і спробуйте ще раз. Ваші відповіді збережено на цій сторінці.','Could not submit the form. Check your connection and try again. Your answers are kept on this page.'],
+  choose:['— оберіть —','— select —'], notProvided:['—','—'],
+  noCookies:['Ця сторінка не використовує cookies, аналітику чи сторонні сервіси й не зберігає ваші відповіді у браузері.','This page uses no cookies, analytics or third-party services and does not store your answers in the browser.'],
+  rvApplicant:['Особисті дані','Personal data'], rvDocument:['Документ','Document'],
+  rvFamily:['Склад сім’ї','Household'], rvWishes:['Побажання','Wishes'], rvConsents:['Згоди','Consents'],
+  yes:['Так','Yes'],
+};
+
+const DOC_TYPES = {
+  ua_passport_book:['Паспорт громадянина України (книжечка)','Ukrainian passport (booklet)'],
+  ua_id_card:['Паспорт громадянина України (ID-картка)','Ukrainian passport (ID card)'],
+  ua_foreign:['Паспорт громадянина України для виїзду за кордон','Ukrainian international passport'],
+  birth_cert:['Свідоцтво про народження','Birth certificate'],
+  residence:['Посвідка на проживання','Residence permit'],
+  foreign_passport:['Паспорт іноземного громадянина','Foreign passport'],
+  other:['Інший документ','Other document'],
+};
+const RELATIONS = {
+  spouse:['Чоловік / дружина','Spouse / partner'], son:['Син','Son'], daughter:['Донька','Daughter'],
+  mother:['Мати','Mother'], father:['Батько','Father'], brother:['Брат','Brother'], sister:['Сестра','Sister'],
+  grandparent:['Бабуся / дідусь','Grandparent'], grandchild:['Онук / онука','Grandchild'],
+  ward:['Підопічний(-а)','Ward'], other:['Інше','Other'],
+};
+const COUNTRIES = [['Україна','Ukraine'],['Польща','Poland'],['Німеччина','Germany'],['Чехія','Czech Republic'],
+  ['Словаччина','Slovakia'],['Румунія','Romania'],['Молдова','Moldova'],['Литва','Lithuania'],['Латвія','Latvia'],
+  ['Естонія','Estonia'],['Велика Британія','United Kingdom'],['Ірландія','Ireland'],['Італія','Italy'],['Іспанія','Spain'],
+  ['Франція','France'],['Нідерланди','Netherlands'],['Австрія','Austria'],['Грузія','Georgia'],['США','United States'],
+  ['Канада','Canada'],['Особа без громадянства','Stateless']];
+
+// Документи, для яких поле «Ким виданий» обов'язкове, і для яких обов'язкова серія
+const ISSUER_REQUIRED = ['ua_passport_book','ua_id_card','ua_foreign','birth_cert'];
+const SERIES_REQUIRED = ['ua_passport_book','birth_cert'];
+
+function noticeHtml(){
+  const o = k => esc(ORG[k][lang]), mail = esc(ORG.email);
+  if (lang === 'uk') return `
+  <h3>Повідомлення про обробку персональних даних</h3>
+  <p><b>Хто обробляє ваші дані (контролер).</b> ${o('name')}, ${o('address')}. Питання щодо персональних даних: <a href="mailto:${mail}">${mail}</a>.</p>
+  <p><b>Мета.</b> ${o('purpose')}. Дані не використовуються для інших цілей, розсилок чи маркетингу.</p>
+  <p><b>Правова підстава.</b> Ваша згода (ст. 6(1)(a) GDPR; ст. 11 Закону України «Про захист персональних даних»). Якщо ви отримуєте від нас послугу, також виконання домовленості з вами (ст. 6(1)(b) GDPR).</p>
+  <p><b>Які дані ми збираємо.</b></p>
+  <ul>
+    <li>ваші ПІБ, дату народження та громадянство;</li>
+    <li>тип і реквізити документа, що посвідчує особу (без копії чи фото);</li>
+    <li>склад сім’ї: ПІБ, ступінь спорідненості, дату народження, громадянство та документ кожного члена сім’ї;</li>
+    <li>ваші побажання, якщо ви їх залишите.</li>
+  </ul>
+  <p>Ми збираємо лише те, що потрібно для зазначеної мети. Якщо ви надаєте дані інших осіб, ви підтверджуєте, що маєте на це право: для дітей — як батько, мати або законний представник.</p>
+  <p><b>Хто має доступ.</b> Лише уповноважені працівники організації. Анкети зберігаються в Google Sheets: Google Ireland Ltd / Google LLC діє як обробник даних за договором про обробку даних. Сторінку розміщено на GitHub Pages (GitHub Inc.), який технічно обробляє IP-адреси відвідувачів, щоб показати сторінку. Дані можуть передаватися за межі ЄЕЗ на підставі рішення ЄС про адекватність (EU–US Data Privacy Framework) або стандартних договірних положень ЄС. Ми не продаємо дані й не передаємо їх третім особам, крім випадків, передбачених законом.</p>
+  <p><b>Як довго зберігаємо.</b> ${o('retention')}. Після цього дані видаляються автоматично. Якщо ви відкличете згоду, ми видалимо їх раніше.</p>
+  <p><b>Ваші права.</b> Ви маєте право на доступ до своїх даних, їх виправлення, видалення («право бути забутим»), обмеження обробки, перенесення даних і заперечення проти обробки. Ви можете будь-коли відкликати згоду, написавши на <a href="mailto:${mail}">${mail}</a> і вказавши номер анкети. Відкликання не впливає на законність обробки до цього моменту.</p>
+  <p><b>Скарга.</b> Ви можете поскаржитися до наглядового органу: в Україні це Уповноважений Верховної Ради України з прав людини, в ЄС — орган захисту даних вашої країни.</p>
+  <p><b>Інше.</b> Ми не ухвалюємо щодо вас автоматизованих рішень і не здійснюємо профілювання. Надавати дані добровільно, але без обов’язкових полів ми не зможемо опрацювати анкету. Сторінка не використовує cookies, аналітику чи сторонні скрипти.</p>
+  <p class="muted">Версія повідомлення: ${esc(ORG.noticeVersion)}</p>`;
+  return `
+  <h3>Privacy Notice</h3>
+  <p><b>Who processes your data (controller).</b> ${o('name')}, ${o('address')}. Data protection contact: <a href="mailto:${mail}">${mail}</a>.</p>
+  <p><b>Purpose.</b> ${o('purpose')}. Your data is not used for any other purpose, mailing lists or marketing.</p>
+  <p><b>Legal basis.</b> Your consent (Art. 6(1)(a) GDPR; Art. 11 of the Law of Ukraine “On Personal Data Protection”). Where we provide you with a service, also the performance of our arrangement with you (Art. 6(1)(b) GDPR).</p>
+  <p><b>What we collect.</b></p>
+  <ul>
+    <li>your full name, date of birth and nationality (citizenship);</li>
+    <li>the type and details of your identity document (no copy or photo);</li>
+    <li>household members: name, relationship, date of birth, nationality and document of each member;</li>
+    <li>your wishes, if you leave any.</li>
+  </ul>
+  <p>We collect only what is necessary for the stated purpose. If you provide other people’s data, you confirm that you are entitled to do so (for children, as the parent or legal guardian).</p>
+  <p><b>Who has access.</b> Only authorised staff of the organization. Forms are stored in Google Sheets: Google Ireland Ltd / Google LLC acts as a data processor under a data processing agreement. This page is hosted on GitHub Pages (GitHub Inc.), which technically processes visitors’ IP addresses to deliver the page. Data may be transferred outside the EEA on the basis of the EU adequacy decision (EU–US Data Privacy Framework) or EU Standard Contractual Clauses. We do not sell your data or share it with third parties except where required by law.</p>
+  <p><b>How long we keep it.</b> ${o('retention')}. After that, the data is deleted automatically. If you withdraw consent, we delete it earlier.</p>
+  <p><b>Your rights.</b> You have the right to access, rectify and erase your data (“right to be forgotten”), to restrict processing, to data portability and to object. You may withdraw consent at any time by writing to <a href="mailto:${mail}">${mail}</a> with your submission number. Withdrawal does not affect the lawfulness of processing before it.</p>
+  <p><b>Complaints.</b> You may lodge a complaint with a supervisory authority: in Ukraine, the Ukrainian Parliament Commissioner for Human Rights; in the EU, the data protection authority of your country.</p>
+  <p><b>Other.</b> We do not make automated decisions about you or carry out profiling. Providing data is voluntary, but we cannot process the form without the required fields. This page uses no cookies, analytics or third-party scripts.</p>
+  <p class="muted">Notice version: ${esc(ORG.noticeVersion)}</p>`;
+}
+
+/* ===================== ЛОГІКА ===================== */
+let lang = (navigator.language || '').toLowerCase().startsWith('en') ? 'en' : 'uk';
+let current = 0;
+const STEPS = 6;
+const $ = id => document.getElementById(id);
+const form = $('form');
+const li = () => (lang === 'uk' ? 0 : 1);
+function t(k, vars){ let s = (T[k] || [k,k])[li()]; if (vars) for (const v in vars) s = s.replace('{'+v+'}', vars[v]); return s; }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+const today = () => { const d = new Date(); d.setMinutes(d.getMinutes() - d.getTimezoneOffset()); return d.toISOString().slice(0,10); };
+const val = id => $(id).value.trim();
+
+function fillSelect(sel, dict){
+  const keep = sel.value;
+  sel.innerHTML = `<option value="">${esc(t('choose'))}</option>` +
+    Object.entries(dict).map(([k,v]) => `<option value="${k}">${esc(v[li()])}</option>`).join('');
+  sel.value = keep;
+}
+
+function applyI18n(){
+  document.documentElement.lang = lang;
+  document.title = t('title') + ' — ' + ORG.name[lang];
+  $('orgName').textContent = ORG.name[lang];
+  document.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  $('notice').innerHTML = noticeHtml();
+  document.querySelectorAll('.lang button').forEach(b => b.setAttribute('aria-pressed', b.dataset.lang === lang));
+  fillSelect($('docType'), DOC_TYPES);
+  document.querySelectorAll('[data-k="relation"]').forEach(s => fillSelect(s, RELATIONS));
+  document.querySelectorAll('[data-k="docType"]').forEach(s => fillSelect(s, DOC_TYPES));
+  $('countries').innerHTML = COUNTRIES.map(c => `<option value="${esc(c[li()])}">`).join('');
+  $('doneEmail').textContent = ORG.email; $('doneEmail').href = 'mailto:' + ORG.email;
+  renumberMembers();
+  updateDocFields();
+  clearErrors();
+  updateNav();
+  if (current === 5) renderReview();
+}
+
+/* ----- навігація ----- */
+function show(n){
+  current = n;
+  document.querySelectorAll('.step').forEach(s => s.hidden = Number(s.dataset.step) !== n);
+  if (n === 5) renderReview();
+  updateNav();
+  const h = document.querySelector(`.step[data-step="${n}"] h2`);
+  if (h) h.focus({preventScroll:true});
+  window.scrollTo({top:0, behavior:'smooth'});
+}
+function updateNav(){
+  document.querySelectorAll('#stepper li').forEach((el,i) => {
+    el.classList.toggle('done', i < current);
+    if (i === current) el.setAttribute('aria-current','step'); else el.removeAttribute('aria-current');
+  });
+  $('progressText').textContent = t('stepOf', {n: current+1, t: STEPS, name: t('s'+current)});
+  $('backBtn').style.visibility = current === 0 ? 'hidden' : 'visible';
+  $('nextBtn').hidden = current === STEPS - 1;
+  $('submitBtn').hidden = current !== STEPS - 1;
+}
+$('nextBtn').addEventListener('click', () => { if (validateStep(current)) show(current + 1); });
+$('backBtn').addEventListener('click', () => { if (current > 0) show(current - 1); });
+document.querySelectorAll('.lang button').forEach(b => b.addEventListener('click', () => { lang = b.dataset.lang; applyI18n(); }));
+
+/* ----- помилки ----- */
+function setErr(el, msg){
+  const wrap = el.closest('.field'); if (!wrap) return;
+  const e = wrap.querySelector('.err'); if (e) e.textContent = msg;
+  el.setAttribute('aria-invalid','true');
+  if (e){ e.id = e.id || 'err-' + Math.random().toString(36).slice(2); el.setAttribute('aria-describedby', e.id); }
+}
+function clearErr(el){
+  const wrap = el.closest('.field'); if (wrap){ const e = wrap.querySelector('.err'); if (e) e.textContent = ''; }
+  el.removeAttribute('aria-invalid');
+}
+function clearErrors(){ document.querySelectorAll('[aria-invalid]').forEach(clearErr); }
+form.addEventListener('input', e => { if (e.target.matches('input,select,textarea')) clearErr(e.target); });
+form.addEventListener('change', e => { if (e.target.matches('input,select,textarea')) clearErr(e.target); });
+
+function isValidDate(s){ return /^\d{4}-\d{2}-\d{2}$/.test(s) && !isNaN(new Date(s + 'T00:00:00')); }
+function ageOn(dob){ const d = new Date(dob+'T00:00:00'), n = new Date(); let a = n.getFullYear() - d.getFullYear();
+  const m = n.getMonth() - d.getMonth(); if (m < 0 || (m === 0 && n.getDate() < d.getDate())) a--; return a; }
+
+function checkDate(el, {required = true, past = true} = {}){
+  const v = el.value;
+  if (!v){ if (required){ setErr(el, t('errRequired')); return false; } return true; }
+  if (!isValidDate(v)){ setErr(el, t('errDate')); return false; }
+  if (past && v > today()){ setErr(el, t('errFuture')); return false; }
+  return true;
+}
+function req(el){ if (!el.value.trim()){ setErr(el, t('errRequired')); return false; } return true; }
+
+function validateStep(n){
+  clearErrors();
+  let ok = true; const fail = () => { ok = false; };
+  if (n === 0){
+    if (!$('consentMain').checked){ setErr($('consentMain'), t('errConsent')); fail(); }
+    if (!$('adultConfirm').checked){ setErr($('adultConfirm'), t('errConfirm')); fail(); }
+  }
+  if (n === 1){
+    ['lastName','firstName','citizenship'].forEach(id => { if (!req($(id))) fail(); });
+    if (!checkDate($('dob'))) fail();
+    else if (ageOn($('dob').value) < 18){ setErr($('dob'), t('errAdult')); fail(); }
+  }
+  if (n === 2){
+    const type = $('docType').value;
+    if (!req($('docType'))) fail();
+    if (type === 'other' && !req($('docTypeOther'))) fail();
+    if (SERIES_REQUIRED.includes(type) && !req($('docSeries'))) fail();
+    if (!req($('docNumber'))) fail();
+    if (ISSUER_REQUIRED.includes(type) && !req($('docIssuer'))) fail();
+    const issueOk = checkDate($('docIssueDate'));
+    if (!issueOk) fail();
+    else if ($('dob').value && $('docIssueDate').value < $('dob').value){ setErr($('docIssueDate'), t('errIssueBeforeBirth')); fail(); }
+    if (!checkDate($('docExpiry'), {required:false, past:false})) fail();
+    else if (issueOk && $('docExpiry').value && $('docExpiry').value <= $('docIssueDate').value){ setErr($('docExpiry'), t('errExpiry')); fail(); }
+  }
+  if (n === 3){
+    document.querySelectorAll('fieldset.member').forEach(fs => {
+      ['lastName','firstName','relation','citizenship','docType','docNumber'].forEach(k => { if (!req(fs.querySelector(`[data-k="${k}"]`))) fail(); });
+      if (!checkDate(fs.querySelector('[data-k="dob"]'))) fail();
+    });
+    if (memberCount() > 0 && !$('familyConfirm').checked){ setErr($('familyConfirm'), t('errConfirm')); fail(); }
+  }
+  if (n === 5){
+    if (!$('reviewConfirm').checked){ setErr($('reviewConfirm'), t('errConfirm')); fail(); }
+  }
+  if (!ok){ const first = document.querySelector(`.step[data-step="${n}"] [aria-invalid="true"]`); if (first) first.focus(); }
+  return ok;
+}
+
+/* ----- документ: обов'язковість полів залежно від типу ----- */
+function updateDocFields(){
+  const type = $('docType').value;
+  $('docTypeOtherWrap').hidden = type !== 'other';
+  $('docSeriesLabel').classList.toggle('req', SERIES_REQUIRED.includes(type));
+  $('docIssuerLabel').classList.toggle('req', ISSUER_REQUIRED.includes(type));
+  $('docIssuerHint').hidden = type !== 'ua_id_card';
+}
+$('docType').addEventListener('change', updateDocFields);
+
+/* ----- члени сім'ї ----- */
+const MAX_MEMBERS = 15;
+let memberSeq = 0;
+const memberCount = () => document.querySelectorAll('fieldset.member').length;
+function addMember(){
+  if (memberCount() >= MAX_MEMBERS) return;
+  const i = ++memberSeq, id = k => `m${i}_${k}`;
+  const fs = document.createElement('fieldset');
+  fs.className = 'member';
+  fs.innerHTML = `
+    <legend></legend>
+    <div class="member-head"><button type="button" class="btn danger" data-act="remove"></button></div>
+    <div class="grid">
+      <div class="field"><label class="req" for="${id('ln')}" data-i18n="lastName"></label><input type="text" id="${id('ln')}" data-k="lastName" maxlength="100"><span class="err"></span></div>
+      <div class="field"><label class="req" for="${id('fn')}" data-i18n="firstName"></label><input type="text" id="${id('fn')}" data-k="firstName" maxlength="100"><span class="err"></span></div>
+      <div class="field"><label for="${id('mn')}" data-i18n="middleName"></label><input type="text" id="${id('mn')}" data-k="middleName" maxlength="100"><span class="err"></span></div>
+      <div class="field"><label class="req" for="${id('rel')}" data-i18n="relation"></label><select id="${id('rel')}" data-k="relation"></select><span class="err"></span></div>
+      <div class="field"><label class="req" for="${id('dob')}" data-i18n="dob"></label><input type="date" id="${id('dob')}" data-k="dob" min="1900-01-01" max="${today()}"><span class="err"></span></div>
+      <div class="field"><label class="req" for="${id('cit')}" data-i18n="citizenship"></label><input type="text" id="${id('cit')}" data-k="citizenship" maxlength="100" list="countries"><span class="err"></span></div>
+      <div class="field"><label class="req" for="${id('dt')}" data-i18n="memberDocType"></label><select id="${id('dt')}" data-k="docType"></select><span class="err"></span></div>
+      <div class="field"><label class="req" for="${id('dn')}" data-i18n="memberDocNumber"></label><input type="text" id="${id('dn')}" data-k="docNumber" maxlength="60"><span class="err"></span></div>
+    </div>`;
+  $('members').appendChild(fs);
+  fs.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  fillSelect(fs.querySelector('[data-k="relation"]'), RELATIONS);
+  fillSelect(fs.querySelector('[data-k="docType"]'), DOC_TYPES);
+  fs.querySelector('[data-act="remove"]').addEventListener('click', () => { fs.remove(); renumberMembers(); });
+  renumberMembers();
+  fs.querySelector('input').focus();
+}
+function renumberMembers(){
+  document.querySelectorAll('fieldset.member').forEach((fs, idx) => {
+    fs.querySelector('legend').textContent = t('member', {n: idx + 1});
+    fs.querySelector('[data-act="remove"]').textContent = t('remove');
+    fs.querySelectorAll('[data-i18n]').forEach(el => el.textContent = t(el.dataset.i18n));
+  });
+  const n = memberCount();
+  $('familyConfirmWrap').hidden = n === 0;
+  if (n === 0) $('familyConfirm').checked = false;
+  $('addMember').hidden = n >= MAX_MEMBERS;
+}
+$('addMember').addEventListener('click', addMember);
+
+/* ----- лічильник побажань ----- */
+$('wishes').addEventListener('input', () => { $('wishesCounter').textContent = $('wishes').value.length + ' / 1000'; });
+
+/* ----- збір даних ----- */
+function collect(){
+  return {
+    lang,
+    noticeVersion: ORG.noticeVersion,
+    consents: { processing: $('consentMain').checked, adult: $('adultConfirm').checked,
+                familyData: memberCount() ? $('familyConfirm').checked : null, dataCorrect: $('reviewConfirm').checked },
+    applicant: { lastName: val('lastName'), firstName: val('firstName'), middleName: val('middleName'),
+                 dob: $('dob').value, citizenship: val('citizenship') },
+    document: { type: $('docType').value, typeLabel: $('docType').value === 'other' ? val('docTypeOther') : (DOC_TYPES[$('docType').value]||['',''])[0],
+                series: val('docSeries'), number: val('docNumber'), issuer: val('docIssuer'),
+                issueDate: $('docIssueDate').value, expiryDate: $('docExpiry').value },
+    family: [...document.querySelectorAll('fieldset.member')].map(fs => {
+      const g = k => fs.querySelector(`[data-k="${k}"]`).value.trim();
+      return { lastName: g('lastName'), firstName: g('firstName'), middleName: g('middleName'),
+               relation: g('relation'), relationLabel: (RELATIONS[g('relation')]||['',''])[0],
+               dob: g('dob'), citizenship: g('citizenship'),
+               docType: g('docType'), docTypeLabel: (DOC_TYPES[g('docType')]||['',''])[0], docNumber: g('docNumber') };
+    }),
+    wishes: $('wishes').value.trim(),
+    website: $('website').value
+  };
+}
+
+/* ----- перевірка ----- */
+function fmtDate(s){ if (!s) return t('notProvided'); const [y,m,d] = s.split('-'); return `${d}.${m}.${y}`; }
+function renderReview(){
+  const d = collect(), L = li(), np = t('notProvided');
+  const row = (k, v) => `<dt>${esc(t(k))}</dt><dd>${esc(v || np)}</dd>`;
+  const head = (k, step) => `<h3>${esc(t(k))} <button type="button" class="btn link" data-goto="${step}">${esc(t('edit'))}</button></h3>`;
+  const docLabel = d.document.type === 'other' ? d.document.typeLabel : (DOC_TYPES[d.document.type]||['',''])[L];
+  let html = `<section>${head('rvApplicant',1)}<dl>
+      ${row('lastName', d.applicant.lastName)}${row('firstName', d.applicant.firstName)}${row('middleName', d.applicant.middleName)}
+      ${row('dob', fmtDate(d.applicant.dob))}${row('citizenship', d.applicant.citizenship)}</dl></section>
+    <section>${head('rvDocument',2)}<dl>
+      ${row('docType', docLabel)}${row('docSeries', d.document.series)}${row('docNumber', d.document.number)}
+      ${row('docIssuer', d.document.issuer)}${row('docIssueDate', fmtDate(d.document.issueDate))}${row('docExpiry', d.document.expiryDate ? fmtDate(d.document.expiryDate) : '')}</dl></section>
+    <section>${head('rvFamily',3)}`;
+  if (!d.family.length) html += `<p class="muted">${esc(t('noMembers'))}</p>`;
+  d.family.forEach((m, i) => {
+    html += `<div class="sub">${esc(t('member', {n: i+1}))}</div><dl>
+      ${row('lastName', m.lastName)}${row('firstName', m.firstName)}${row('middleName', m.middleName)}
+      ${row('relation', (RELATIONS[m.relation]||['',''])[L])}${row('dob', fmtDate(m.dob))}${row('citizenship', m.citizenship)}
+      ${row('memberDocType', (DOC_TYPES[m.docType]||['',''])[L])}${row('memberDocNumber', m.docNumber)}</dl>`;
+  });
+  html += `</section><section>${head('rvWishes',4)}<dl>${row('wishes', d.wishes)}</dl></section>`;
+  $('review').innerHTML = html;
+  $('review').querySelectorAll('[data-goto]').forEach(b => b.addEventListener('click', () => show(Number(b.dataset.goto))));
+}
+
+/* ----- надсилання ----- */
+function makeId(){
+  const a = new Uint8Array(4); crypto.getRandomValues(a);
+  const rnd = [...a].map(x => x.toString(16).padStart(2,'0')).join('').toUpperCase();
+  return 'A-' + today().replace(/-/g,'') + '-' + rnd;
+}
+form.addEventListener('submit', async e => {
+  e.preventDefault();
+  for (let s = 0; s < STEPS; s++){ if (!validateStep(s)){ show(s); validateStep(s); return; } }
+  const payload = collect();
+  payload.submissionId = makeId();
+  payload.clientTime = new Date().toISOString();
+  const btn = $('submitBtn'); btn.disabled = true; btn.textContent = t('sending');
+  $('sendError').hidden = true;
+  try {
+    if (payload.website){ /* бот: вдаємо успіх, нічого не надсилаємо */ }
+    else if (APPS_SCRIPT_URL){
+      const res = await fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+                                                 body: JSON.stringify(payload), redirect:'follow' });
+      const j = await res.json();
+      if (!j.ok) throw new Error(j.error || 'error');
+    }
+    finish(payload.submissionId, !APPS_SCRIPT_URL);
+  } catch (err) {
+    $('sendError').textContent = t('errSend'); $('sendError').hidden = false;
+  } finally {
+    btn.disabled = false; btn.textContent = t('submit');
+  }
+});
+
+function finish(id, demo){
+  // Очищаємо форму, щоб дані не лишалися на екрані чи в пам'яті сторінки
+  form.reset(); $('members').innerHTML = ''; renumberMembers(); updateDocFields();
+  $('wishesCounter').textContent = '0 / 1000';
+  form.hidden = true; $('stepper').hidden = true; $('progressText').hidden = true;
+  $('doneId').textContent = id; $('demoNote').hidden = !demo; $('done').hidden = false;
+  $('done').querySelector('h2').focus();
+}
+$('newForm').addEventListener('click', () => {
+  $('done').hidden = true; form.hidden = false; $('stepper').hidden = false; $('progressText').hidden = false; show(0);
+});
+
+/* ----- старт ----- */
+['dob','docIssueDate'].forEach(id => $(id).max = today());
+applyI18n();
+show(0);
+</script>
+</body>
+</html>
