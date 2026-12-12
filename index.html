@@ -39,7 +39,10 @@
   .grid .full{grid-column:1/-1}
   .field label{display:block;font-weight:600;font-size:.92rem;margin-bottom:4px}
   .req::after{content:" *";color:var(--err)}
-  input[type=text],input[type=date],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #c5ccd6;border-radius:8px;background:#fff;color:var(--ink)}
+  .userbar{display:flex;justify-content:flex-end;align-items:center;gap:8px;font-size:.88rem;color:var(--muted);margin:-8px 0 12px}
+  .code-input{font-size:1.4rem!important;letter-spacing:.4em;text-align:center;max-width:220px}
+  #login .actions{margin-top:16px}
+  input[type=text],input[type=email],input[type=date],select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #c5ccd6;border-radius:8px;background:#fff;color:var(--ink)}
   textarea{min-height:140px;resize:vertical}
   input:focus,select:focus,textarea:focus,button:focus-visible{outline:3px solid #9cc2f0;outline-offset:1px;border-color:var(--accent)}
   [aria-invalid="true"]{border-color:var(--err)!important}
@@ -106,6 +109,11 @@
     </div>
   </header>
 
+  <div class="userbar" id="userBar" hidden>
+    <span><span data-i18n="loggedInAs"></span> <b id="userEmail"></b></span>
+    <button type="button" class="btn link" id="logoutBtn" data-i18n="logout"></button>
+  </div>
+
   <ol class="steps" id="stepper" aria-label="Progress">
     <li data-i18n="s0"></li><li data-i18n="s1"></li><li data-i18n="s2"></li>
     <li data-i18n="s3"></li><li data-i18n="s4"></li><li data-i18n="s5"></li>
@@ -113,7 +121,30 @@
   <p class="progress-text" id="progressText" aria-live="polite"></p>
 
   <main class="card">
-    <form id="form" novalidate autocomplete="off">
+    <!-- ВХІД: код на пошту -->
+    <section id="login" hidden>
+      <h2 tabindex="-1" data-i18n="loginH"></h2>
+      <p class="lead" data-i18n="loginIntro"></p>
+      <div id="loginEmailStep">
+        <div class="field"><label for="loginEmail" class="req" data-i18n="email"></label>
+          <input type="email" id="loginEmail" maxlength="200" autocomplete="email" inputmode="email"><span class="err"></span></div>
+        <div class="actions"><span class="spacer"></span><button type="button" class="btn" id="sendCodeBtn" data-i18n="sendCode"></button></div>
+      </div>
+      <div id="loginCodeStep" hidden>
+        <p class="alert info" id="codeSentMsg"></p>
+        <div class="field"><label for="loginCode" class="req" data-i18n="code"></label>
+          <input type="text" id="loginCode" class="code-input" inputmode="numeric" autocomplete="one-time-code" maxlength="6"><span class="err"></span></div>
+        <div class="actions">
+          <button type="button" class="btn link" id="changeEmailBtn" data-i18n="changeEmail"></button>
+          <span class="spacer"></span>
+          <button type="button" class="btn secondary" id="resendBtn" data-i18n="resend"></button>
+          <button type="button" class="btn" id="verifyBtn" data-i18n="verify"></button>
+        </div>
+      </div>
+      <div class="alert error" id="loginError" role="alert" hidden></div>
+    </section>
+
+    <form id="form" novalidate autocomplete="off" hidden>
       <!-- Honeypot: людина це поле не бачить; боти часто його заповнюють -->
       <div class="hp" aria-hidden="true">
         <label for="website">Website</label>
@@ -266,7 +297,7 @@ const ORG = {
   purpose:   { uk: 'Реєстрація клієнтів і надання їм послуг організації',
                en: 'Registering clients and providing them with the organization’s services' },
   retention: { uk: '3 роки з дати подання анкети', en: '3 years from the date of submission' },
-  noticeVersion: '1.0 від 12.12.2026'
+  noticeVersion: '1.1 від 12.12.2026'
 };
 /* ======================================================== */
 
@@ -329,6 +360,22 @@ const T = {
   rvApplicant:['Особисті дані','Personal data'], rvDocument:['Документ','Document'],
   rvFamily:['Склад сім’ї','Household'], rvWishes:['Побажання','Wishes'], rvConsents:['Згоди','Consents'],
   yes:['Так','Yes'],
+  loginH:['Вхід','Sign in'],
+  loginIntro:['Вкажіть електронну пошту, яку ви повідомили організації. Ми надішлемо на неї одноразовий код для входу.','Enter the email address you gave the organization. We will send a one-time sign-in code to it.'],
+  email:['Електронна пошта','Email'], sendCode:['Отримати код','Get code'],
+  codeSent:['Якщо адреса {email} є у списку доступу, на неї надіслано 6-значний код. Він діє 10 хвилин. Перевірте також папку «Спам».','If {email} is on the access list, a 6-digit code has been sent to it. It is valid for 10 minutes. Please also check your spam folder.'],
+  code:['Код з листа','Code from the email'], verify:['Увійти','Sign in'],
+  resend:['Надіслати ще раз','Resend'], resendIn:['Ще раз через {s} с','Resend in {s}s'],
+  changeEmail:['Інша адреса','Use another email'],
+  loggedInAs:['Ви увійшли як','Signed in as'], logout:['Вийти','Sign out'],
+  errEmail:['Вкажіть коректну адресу електронної пошти','Enter a valid email address'],
+  errCode:['Невірний код. Залишилось спроб: {n}','Incorrect code. Attempts left: {n}'],
+  errCodeFormat:['Код складається з 6 цифр','The code has 6 digits'],
+  errCodeExpired:['Код не дійсний або строк його дії минув. Запросіть новий код.','The code is invalid or has expired. Please request a new one.'],
+  errTooMany:['Забагато спроб. Зачекайте 10 хвилин і спробуйте знову.','Too many attempts. Please wait 10 minutes and try again.'],
+  errNetwork:['Не вдалося зв’язатися із сервером. Перевірте інтернет-з’єднання і спробуйте ще раз.','Could not reach the server. Check your connection and try again.'],
+  sessionExpired:['Сесія завершилася. Увійдіть знову — ваші відповіді збережено на цій сторінці.','Your session has ended. Please sign in again — your answers are kept on this page.'],
+  rvEmail:['Електронна пошта (вхід)','Email (sign-in)'],
 };
 
 const DOC_TYPES = {
@@ -368,8 +415,10 @@ function noticeHtml(){
     <li>ваші ПІБ, дату народження та громадянство;</li>
     <li>тип і реквізити документа, що посвідчує особу (без копії чи фото);</li>
     <li>склад сім’ї: ПІБ, ступінь спорідненості, дату народження, громадянство та документ кожного члена сім’ї;</li>
-    <li>ваші побажання, якщо ви їх залишите.</li>
+    <li>ваші побажання, якщо ви їх залишите;</li>
+    <li>адресу електронної пошти, з якою ви входите.</li>
   </ul>
+  <p><b>Вхід.</b> Анкета доступна лише адресам зі списку організації. Для входу ми надсилаємо на вашу пошту одноразовий код. Він діє 10 хвилин і видаляється після використання. Сесія триває до 2 годин.</p>
   <p>Ми збираємо лише те, що потрібно для зазначеної мети. Якщо ви надаєте дані інших осіб, ви підтверджуєте, що маєте на це право: для дітей — як батько, мати або законний представник.</p>
   <p><b>Хто має доступ.</b> Лише уповноважені працівники організації. Анкети зберігаються в Google Sheets: Google Ireland Ltd / Google LLC діє як обробник даних за договором про обробку даних. Сторінку розміщено на GitHub Pages (GitHub Inc.), який технічно обробляє IP-адреси відвідувачів, щоб показати сторінку. Дані можуть передаватися за межі ЄЕЗ на підставі рішення ЄС про адекватність (EU–US Data Privacy Framework) або стандартних договірних положень ЄС. Ми не продаємо дані й не передаємо їх третім особам, крім випадків, передбачених законом.</p>
   <p><b>Як довго зберігаємо.</b> ${o('retention')}. Після цього дані видаляються автоматично. Якщо ви відкличете згоду, ми видалимо їх раніше.</p>
@@ -387,8 +436,10 @@ function noticeHtml(){
     <li>your full name, date of birth and nationality (citizenship);</li>
     <li>the type and details of your identity document (no copy or photo);</li>
     <li>household members: name, relationship, date of birth, nationality and document of each member;</li>
-    <li>your wishes, if you leave any.</li>
+    <li>your wishes, if you leave any;</li>
+    <li>the email address you sign in with.</li>
   </ul>
+  <p><b>Sign-in.</b> The form is available only to addresses on the organization’s list. To sign in, we email you a one-time code. It is valid for 10 minutes and is deleted after use. A session lasts up to 2 hours.</p>
   <p>We collect only what is necessary for the stated purpose. If you provide other people’s data, you confirm that you are entitled to do so (for children, as the parent or legal guardian).</p>
   <p><b>Who has access.</b> Only authorised staff of the organization. Forms are stored in Google Sheets: Google Ireland Ltd / Google LLC acts as a data processor under a data processing agreement. This page is hosted on GitHub Pages (GitHub Inc.), which technically processes visitors’ IP addresses to deliver the page. Data may be transferred outside the EEA on the basis of the EU adequacy decision (EU–US Data Privacy Framework) or EU Standard Contractual Clauses. We do not sell your data or share it with third parties except where required by law.</p>
   <p><b>How long we keep it.</b> ${o('retention')}. After that, the data is deleted automatically. If you withdraw consent, we delete it earlier.</p>
@@ -434,6 +485,7 @@ function applyI18n(){
   clearErrors();
   updateNav();
   if (current === 5) renderReview();
+  if (!$('loginCodeStep').hidden) updateCodeMsg();
 }
 
 /* ----- навігація ----- */
@@ -616,7 +668,8 @@ function renderReview(){
   const docLabel = d.document.type === 'other' ? d.document.typeLabel : (DOC_TYPES[d.document.type]||['',''])[L];
   let html = `<section>${head('rvApplicant',1)}<dl>
       ${row('lastName', d.applicant.lastName)}${row('firstName', d.applicant.firstName)}${row('middleName', d.applicant.middleName)}
-      ${row('dob', fmtDate(d.applicant.dob))}${row('citizenship', d.applicant.citizenship)}</dl></section>
+      ${row('dob', fmtDate(d.applicant.dob))}${row('citizenship', d.applicant.citizenship)}
+      ${AUTH ? row('rvEmail', authEmail) : ''}</dl></section>
     <section>${head('rvDocument',2)}<dl>
       ${row('docType', docLabel)}${row('docSeries', d.document.series)}${row('docNumber', d.document.number)}
       ${row('docIssuer', d.document.issuer)}${row('docIssueDate', fmtDate(d.document.issueDate))}${row('docExpiry', d.document.expiryDate ? fmtDate(d.document.expiryDate) : '')}</dl></section>
@@ -650,9 +703,8 @@ form.addEventListener('submit', async e => {
   try {
     if (payload.website){ /* бот: вдаємо успіх, нічого не надсилаємо */ }
     else if (APPS_SCRIPT_URL){
-      const res = await fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
-                                                 body: JSON.stringify(payload), redirect:'follow' });
-      const j = await res.json();
+      const j = await api('submit', Object.assign(payload, { token }));
+      if (!j.ok && j.error === 'auth'){ token = null; resumeStep = 5; showLogin('sessionExpired'); return; }
       if (!j.ok) throw new Error(j.error || 'error');
     }
     finish(payload.submissionId, !APPS_SCRIPT_URL);
@@ -672,13 +724,89 @@ function finish(id, demo){
   $('done').querySelector('h2').focus();
 }
 $('newForm').addEventListener('click', () => {
-  $('done').hidden = true; form.hidden = false; $('stepper').hidden = false; $('progressText').hidden = false; show(0);
+  $('done').hidden = true;
+  if (AUTH && !token) showLogin(); else enterForm();
+});
+
+/* ----- вхід за кодом з пошти ----- */
+const AUTH = !!APPS_SCRIPT_URL;          // без адреси скрипта — демо-режим без входу
+let token = null, authEmail = '', pendingEmail = '', resumeStep = null, resendTimer = null;
+
+async function api(action, body){
+  const res = await fetch(APPS_SCRIPT_URL, { method:'POST', headers:{'Content-Type':'text/plain;charset=utf-8'},
+                                             body: JSON.stringify(Object.assign({ action }, body)), redirect:'follow' });
+  return res.json();
+}
+function loginError(msg){ $('loginError').textContent = msg || ''; $('loginError').hidden = !msg; }
+function setFormVisible(v){
+  form.hidden = !v; $('stepper').hidden = !v; $('progressText').hidden = !v;
+  $('userBar').hidden = !v || !AUTH; $('login').hidden = v;
+}
+function showLogin(msgKey){
+  setFormVisible(false); $('done').hidden = true;
+  $('loginEmailStep').hidden = false; $('loginCodeStep').hidden = true;
+  if (pendingEmail) $('loginEmail').value = pendingEmail;
+  loginError(msgKey ? t(msgKey) : '');
+  $('login').querySelector('h2').focus();
+}
+function enterForm(){
+  setFormVisible(true);
+  $('userEmail').textContent = authEmail;
+  const step = resumeStep ?? 0; resumeStep = null; show(step);
+}
+function updateCodeMsg(){ $('codeSentMsg').textContent = t('codeSent', {email: pendingEmail}); }
+function startResendCooldown(sec = 30){
+  clearInterval(resendTimer);
+  const b = $('resendBtn'); let s = sec; b.disabled = true; b.textContent = t('resendIn', {s});
+  resendTimer = setInterval(() => { s--; if (s <= 0){ clearInterval(resendTimer); b.disabled = false; b.textContent = t('resend'); }
+                                     else b.textContent = t('resendIn', {s}); }, 1000);
+}
+async function requestCode(){
+  clearErrors(); loginError('');
+  const email = $('loginEmail').value.trim().toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)){ setErr($('loginEmail'), t('errEmail')); $('loginEmail').focus(); return; }
+  const b = $('sendCodeBtn'); b.disabled = true;
+  try {
+    const j = await api('requestCode', { email });
+    if (!j.ok){ loginError(t(j.error === 'too_many' ? 'errTooMany' : j.error === 'bad_email' ? 'errEmail' : 'errNetwork')); return; }
+    pendingEmail = email; updateCodeMsg();
+    $('loginEmailStep').hidden = true; $('loginCodeStep').hidden = false;
+    $('loginCode').value = ''; $('loginCode').focus(); startResendCooldown();
+  } catch (e) { loginError(t('errNetwork')); }
+  finally { b.disabled = false; }
+}
+async function verifyCode(){
+  clearErrors(); loginError('');
+  const code = $('loginCode').value.replace(/\D/g,'');
+  if (code.length !== 6){ setErr($('loginCode'), t('errCodeFormat')); $('loginCode').focus(); return; }
+  const b = $('verifyBtn'); b.disabled = true;
+  try {
+    const j = await api('verifyCode', { email: pendingEmail, code });
+    if (j.ok){ token = j.token; authEmail = j.email; $('loginCode').value = ''; enterForm(); return; }
+    if (j.error === 'invalid' && j.left) setErr($('loginCode'), t('errCode', {n: j.left}));
+    else if (j.error === 'too_many') loginError(t('errTooMany'));
+    else if (j.error === 'invalid') setErr($('loginCode'), t('errCodeFormat'));
+    else loginError(t('errCodeExpired'));
+  } catch (e) { loginError(t('errNetwork')); }
+  finally { b.disabled = false; }
+}
+$('sendCodeBtn').addEventListener('click', requestCode);
+$('loginEmail').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); requestCode(); } });
+$('verifyBtn').addEventListener('click', verifyCode);
+$('loginCode').addEventListener('keydown', e => { if (e.key === 'Enter'){ e.preventDefault(); verifyCode(); } });
+$('loginCode').addEventListener('input', e => { e.target.value = e.target.value.replace(/\D/g,'').slice(0,6); });
+$('resendBtn').addEventListener('click', () => { $('loginEmail').value = pendingEmail; requestCode(); });
+$('changeEmailBtn').addEventListener('click', () => { clearInterval(resendTimer); $('loginCodeStep').hidden = true; $('loginEmailStep').hidden = false; loginError(''); $('loginEmail').focus(); });
+$('logoutBtn').addEventListener('click', () => {
+  token = null; authEmail = ''; resumeStep = null;
+  form.reset(); $('members').innerHTML = ''; renumberMembers(); updateDocFields(); $('wishesCounter').textContent = '0 / 1000';
+  showLogin();
 });
 
 /* ----- старт ----- */
 ['dob','docIssueDate'].forEach(id => $(id).max = today());
 applyI18n();
-show(0);
+if (AUTH) showLogin(); else enterForm();
 </script>
 </body>
 </html>
